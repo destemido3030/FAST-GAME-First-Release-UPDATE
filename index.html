@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAST GAME | First Release</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --primary: #ff0000; --bg: #050505; --card: rgba(20, 20, 20, 0.9); --text: #ffffff; --green: #00ff88; --discord: #5865F2; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { 
+            background: var(--bg); 
+            background-image: radial-gradient(circle at top right, #2a0000, #050505);
+            color: var(--text); min-height: 100vh; overflow-x: hidden;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        header {
+            display: none; justify-content: space-between; align-items: center;
+            background: rgba(0, 0, 0, 0.9); padding: 0.8rem 5%;
+            backdrop-filter: blur(15px); border-bottom: 1px solid var(--primary);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .logo-container { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .logo-text { font-weight: 800; letter-spacing: 2px; color: var(--text); font-size: 1.2rem; }
+        .logo-text span { color: var(--primary); }
+
+        .saldo-display { border: 1px solid var(--green); padding: 6px 16px; border-radius: 4px; color: var(--green); font-weight: 800; font-size: 0.9rem; }
+
+        .sidebar {
+            position: fixed; top: 0; left: -280px; width: 280px; height: 100%;
+            background: #080808; z-index: 1000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-right: 1px solid var(--primary); padding-top: 80px;
+        }
+        .sidebar.active { left: 0; }
+        .sidebar-item { padding: 20px 40px; font-size: 0.8rem; color: #888; cursor: pointer; text-transform: uppercase; transition: 0.3s; letter-spacing: 1px; }
+        .sidebar-item:hover { color: var(--text); background: rgba(255, 0, 0, 0.1); border-left: 4px solid var(--primary); }
+        
+        .sidebar-item.discord-menu { color: var(--discord); font-weight: 800; border-left: 4px solid var(--discord); background: rgba(88, 101, 242, 0.05); }
+
+        .auth-container { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+        .auth-card { 
+            background: var(--card); padding: 40px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.05); 
+            width: 100%; max-width: 380px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        input { width: 100%; padding: 15px; margin: 10px 0; background: #000; border: 1px solid #222; border-radius: 6px; color: white; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(255, 0, 0, 0.2); }
+        
+        .btn { 
+            width: 100%; padding: 16px; background: var(--primary); border: none; border-radius: 6px; 
+            font-weight: 800; cursor: pointer; color: white; margin-top: 15px; 
+            text-transform: uppercase; letter-spacing: 2px; transition: 0.2s;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn:hover { filter: brightness(1.2); box-shadow: 0 0 20px rgba(255, 0, 0, 0.3); }
+
+        .container { display: none; padding: 40px 5%; animation: fadeIn 0.6s ease; }
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 25px; }
+        .game-card { background: #0f0f0f; border-radius: 12px; overflow: hidden; border: 1px solid #1a1a1a; transition: 0.3s; }
+        .game-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        .img-container { height: 160px; overflow: hidden; background: #111; position: relative; }
+        .img-container img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .game-card:hover .img-container img { transform: scale(1.1); }
+
+        .custom-modal { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.92); z-index: 5000; display: none;
+            align-items: center; justify-content: center; backdrop-filter: blur(10px);
+        }
+        .modal-box { 
+            background: #0a0a0a; border: 1px solid #333; padding: 30px; 
+            border-radius: 20px; width: 90%; max-width: 420px; text-align: center;
+            max-height: 90vh; overflow-y: auto;
+        }
+
+        .price-item { background: #151515; padding: 15px; border-radius: 10px; cursor: pointer; border: 1px solid #222; transition: 0.3s; margin-bottom: 10px; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+        .price-item:hover { border-color: var(--green); background: #1a1a1a; }
+        
+        .social-float-container {
+            position: fixed; bottom: 20px; right: 20px;
+            display: flex; flex-direction: column; gap: 12px; z-index: 9999;
+        }
+        .float-btn {
+            width: 55px; height: 55px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5); transition: 0.3s;
+            border: 2px solid #fff; text-decoration: none;
+        }
+        .float-btn:hover { transform: scale(1.1); filter: brightness(1.2); }
+        .bg-discord { background: #5865F2; }
+        .bg-whatsapp { background: #25D366; }
+
+        .ticket-btn { background: #111; border: 1px solid #333; margin: 10px 0; transition: 0.3s; }
+        .ticket-btn:hover { border-color: var(--primary); }
+    </style>
+</head>
+<body onload="inicializar()">
+
+<audio id="snd-click" src="https://www.soundjay.com/buttons/sounds/button-16.mp3" preload="auto"></audio>
+<audio id="snd-success" src="https://www.soundjay.com/buttons/sounds/button-09.mp3" preload="auto"></audio>
+<audio id="snd-money" src="https://www.soundjay.com/misc/sounds/cash-register-05.mp3" preload="auto"></audio>
+<audio id="snd-error" src="https://www.soundjay.com/buttons/sounds/button-11.mp3" preload="auto"></audio>
+
+<div id="overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;z-index:999;" onclick="toggleMenu()"></div>
+
+<div id="alert-modal" class="custom-modal">
+    <div class="modal-box">
+        <h2 id="alert-title" style="color:var(--primary); margin-bottom: 10px;">AVISO</h2>
+        <div id="alert-msg" style="color:#aaa; margin-bottom: 25px;"></div>
+        <button class="btn" onclick="closeAlert()">VOLTAR</button>
+    </div>
+</div>
+
+<div id="buy-modal" class="custom-modal">
+    <div class="modal-box" style="border-color: var(--green);">
+        <h2 style="color:var(--green); margin-bottom: 15px;">CONFIRMAR COMPRA</h2>
+        <p id="buy-details" style="line-height: 1.6; margin-bottom: 20px;"></p>
+        <button class="btn" id="buy-confirm-btn" style="background:var(--green); color:black;">CONCLUIR</button>
+        <button class="btn" style="background:#222; margin-top:10px;" onclick="closeBuyModal()">CANCELAR</button>
+    </div>
+</div>
+
+<header id="main-header">
+    <div style="cursor:pointer; font-weight: 800; color: var(--primary);" onclick="toggleMenu()">☰ MENU</div>
+    <div class="logo-container" onclick="abrir('loja')">
+        <div class="logo-text">FAST<span>GAME</span></div>
+    </div>
+    <div class="saldo-display">R$ <span id="saldo">0.00</span></div>
+</header>
+
+<div id="sidebar" class="sidebar">
+    <div class="sidebar-item" onclick="abrir('loja')">LOJA VIRTUAL</div>
+    <div class="sidebar-item" onclick="abrir('deposito')" style="color:var(--green)">ABRIR TICKET (SALDO)</div>
+    <div class="sidebar-item" onclick="abrir('perfil')">MEUS PINS</div>
+    <div id="menu-adm" class="sidebar-item" style="display:none; color:var(--primary); font-weight:bold;" onclick="abrir('painel-adm')">PAINEL ADM</div>
+    <div class="sidebar-item" onclick="abrir('sobre')">SOBRE NÓS</div>
+    <div class="sidebar-item" onclick="abrir('suporte')">SUPORTE</div>
+    <div class="sidebar-item discord-menu" onclick="window.open('https://discord.gg/mQAFbQGf')">NOSSO DISCORD 💬</div>
+    <div class="sidebar-item" onclick="sair()" style="margin-top: 60px; color: #444;">LOGOUT</div>
+</div>
+
+<div id="auth-section" class="auth-container">
+    <div id="login-box" class="auth-card">
+        <h1 style="color:var(--text); margin-bottom:5px; font-size: 1.5rem;">FAST<span style="color:var(--primary)">GAME</span></h1>
+        <p style="font-size: 0.7rem; color: #555; letter-spacing: 2px; margin-bottom: 30px;">FIRST RELEASE</p>
+        <input type="text" id="l-user" placeholder="USUÁRIO">
+        <input type="password" id="l-pass" placeholder="SENHA">
+        <button class="btn" onclick="logar()">ACESSAR SISTEMA</button>
+        <p onclick="alternarAuth('reg')" style="margin-top:25px; cursor:pointer; color:#666; font-size:0.75rem;">NÃO É MEMBRO? REGISTRE-SE</p>
+    </div>
+
+    <div id="reg-box" class="auth-card" style="display:none;">
+        <h1 style="color:var(--primary); margin-bottom:20px;">REGISTRO</h1>
+        <input type="text" id="r-user" placeholder="ESCOLHA O USUÁRIO">
+        <input type="password" id="r-pass" placeholder="CRIE SUA SENHA">
+        <button class="btn" onclick="cadastrar()">CRIAR CONTA AGORA</button>
+        <p onclick="alternarAuth('login')" style="margin-top:25px; cursor:pointer; color:#666; font-size:0.75rem;">JÁ TENHO CONTA</p>
+    </div>
+</div>
+
+<main id="loja" class="container">
+    <div class="cards-grid" id="grid-jogos"></div>
+</main>
+
+<main id="painel-adm" class="container">
+    <div style="max-width:400px; margin:auto; text-align:center;">
+        <h2 style="color:var(--primary); margin-bottom:20px;">ADICIONAR DINHEIRO</h2>
+        <input type="text" id="adm-target-user" placeholder="NOME DO PLAYER">
+        <input type="number" id="adm-amount" placeholder="VALOR (R$)">
+        <button class="btn" style="background:var(--green); color:black;" onclick="admAddSaldo()">OK - CREDITAR</button>
+    </div>
+</main>
+
+<main id="deposito" class="container">
+    <div style="max-width:400px; margin:auto; text-align:center;">
+        <h2 style="margin-bottom:20px;">SISTEMA DE TICKET</h2>
+        <button class="btn ticket-btn" style="color:var(--discord);" onclick="window.open('https://discord.gg/mQAFbQGf')">ABRIR TICKET NO DISCORD</button>
+        <button class="btn ticket-btn" style="color:#25D366;" onclick="window.open('https://wa.me/557196409561')">CHAMAR NO WHATSAPP</button>
+    </div>
+</main>
+
+<main id="perfil" class="container">
+    <h2 style="text-align:center; margin-bottom:30px;">MEUS PRODUTOS</h2>
+    <div id="lista-pins" style="max-width:500px; margin:auto;"></div>
+</main>
+
+<main id="sobre" class="container">
+    <div style="max-width:600px; margin:auto; text-align:center; line-height: 1.6;">
+        <h2 style="color:var(--primary); margin-bottom:20px;">SOBRE A FAST GAME</h2>
+        <p style="color:#aaa;">Plataforma de entrega automática de créditos para jogos.</p>
+    </div>
+</main>
+
+<main id="suporte" class="container">
+    <div style="max-width:400px; margin:auto; text-align:center;">
+        <h2 style="margin-bottom:20px;">CENTRAL DE AJUDA</h2>
+        <button class="btn" style="background:#25D366; color:white;" onclick="window.open('https://wa.me/557196409561')">FALAR COM SUPORTE</button>
+    </div>
+</main>
+
+<div class="social-float-container">
+    <a href="https://discord.gg/mQAFbQGf" target="_blank" class="float-btn bg-discord">
+        <svg viewBox="0 0 640 512" style="width:28px; fill:white;"><path d="M524.531 69.836a1.5 1.5 0 0 0-.764-.7A485.065 485.065 0 0 0 404.081 32.03a1.816 1.816 0 0 0-1.923.91 337.461 337.461 0 0 0-14.9 30.6 447.848 447.848 0 0 0-134.426 0 309.541 309.541 0 0 0-15.135-30.6 1.89 1.89 0 0 0-1.924-.91 483.689 483.689 0 0 0-119.688 37.107 1.712 1.712 0 0 0-.788.676C39.068 183.651 18.186 294.69 28.43 404.354a2.016 2.016 0 0 0 .765 1.375 487.666 487.666 0 0 0 146.825 74.189 1.9 1.9 0 0 0 2.063-.676A348.2 348.2 0 0 0 208.12 430.4a1.819 1.819 0 0 0-1.017-2.531 321.192 321.192 0 0 1-45.806-21.872 1.877 1.877 0 0 1-.176-3.127 252.771 252.771 0 0 0 9.58-7.587 1.861 1.861 0 0 1 1.94-.213c61.969 28.418 129.528 28.418 190.725 0a1.86 1.86 0 0 1 1.94.213 252.713 252.713 0 0 0 9.58 7.587 1.877 1.877 0 0 1-.176 3.127 322.656 322.656 0 0 1-45.806 21.872 1.819 1.819 0 0 0-1.017 2.531 350.172 350.172 0 0 0 20.066 48.461 1.907 1.907 0 0 0 2.063.676 487.466 487.466 0 0 0 146.825-74.189 1.9 1.9 0 0 0 .765-1.375c11.776-126.549-20.12-236.027-113.154-334.518zM209.79 334.79c-28.93 0-52.844-26.587-52.844-59.239s23.391-59.24 52.844-59.24c29.71 0 53.311 26.852 52.844 59.24a52.6 52.6 0 0 1-52.844 59.239zm180.378 0c-28.93 0-52.844-26.587-52.844-59.239s23.391-59.24 52.844-59.24c29.71 0 53.311 26.852 52.844 59.24a52.6 52.6 0 0 1-52.844 59.239z"/></svg>
+    </a>
+    <a href="https://wa.me/557196409561" target="_blank" class="float-btn bg-whatsapp">
+        <svg viewBox="0 0 448 512" style="width:28px; fill:white;"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-5.5-2.8-23.2-8.5-44.2-27.2-16.4-14.6-27.4-32.7-30.6-38.2-3.2-5.6-.3-8.6 2.5-11.3 2.5-2.5 5.5-6.5 8.3-9.7 2.8-3.3 3.7-5.6 5.5-9.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 13.3 5.7 23.7 9.1 31.7 11.7 13.3 4.2 25.4 3.6 35 2.2 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+    </a>
+</div>
+
+<script>
+    let usuarioAtivo = null;
+
+    const pacotes = [
+        { preco: 3, qtd: { "Free Fire": "85 Dimas", "Clash Royale": "200 Gemas", "Roblox": "80 Robux", "eFootball": "100 Moedas", "Discord Nitro": "Teste", "FIFA": "50 FC Points", "Call of Duty": "80 CP", "PUBG Mobile": "60 UC", "Clash of Clans": "100 Gemas", "Standoff 2": "100 Gold", "Fortnite": "100 V-Bucks" } },
+        { preco: 7, qtd: { "Free Fire": "200 Dimas", "Clash Royale": "500 Gemas", "Roblox": "210 Robux", "eFootball": "300 Moedas", "Discord Nitro": "Basic", "FIFA": "100 FC Points", "Call of Duty": "200 CP", "PUBG Mobile": "150 UC", "Clash of Clans": "300 Gemas", "Standoff 2": "300 Gold", "Fortnite": "300 V-Bucks" } },
+        { preco: 15, qtd: { "Free Fire": "550 Dimas", "Clash Royale": "1200 Gemas", "Roblox": "450 Robux", "eFootball": "700 Moedas", "Discord Nitro": "Classic", "FIFA": "250 FC Points", "Call of Duty": "500 CP", "PUBG Mobile": "350 UC", "Clash of Clans": "700 Gemas", "Standoff 2": "700 Gold", "Fortnite": "700 V-Bucks" } },
+        { preco: 35, qtd: { "Free Fire": "1600 Dimas", "Clash Royale": "3500 Gemas", "Roblox": "1200 Robux", "eFootball": "2100 Moedas", "Discord Nitro": "Nitro", "FIFA": "750 FC Points", "Call of Duty": "1100 CP", "PUBG Mobile": "800 UC", "Clash of Clans": "1500 Gemas", "Standoff 2": "1500 Gold", "Fortnite": "1500 V-Bucks" } },
+        { preco: 80, qtd: { "Free Fire": "3500 Dimas", "Clash Royale": "8000 Gemas", "Roblox": "2500 Robux", "eFootball": "4500 Moedas", "Discord Nitro": "Anual", "FIFA": "1600 FC Points", "Call of Duty": "2400 CP", "PUBG Mobile": "2000 UC", "Clash of Clans": "4000 Gemas", "Standoff 2": "4000 Gold", "Fortnite": "5000 V-Bucks" } }
+    ];
+
+    const jogos = [
+        { n: "Free Fire", i: "free-fire.jpg" },
+        { n: "Clash Royale", i: "clash.jpg" },
+        { n: "Roblox", i: "roblox.jpg" },
+        { n: "eFootball", i: "efootball.jpg" },
+        { n: "Discord Nitro", i: "discord.jpg" },
+        { n: "FIFA", i: "fifa.jpg" },
+        { n: "Call of Duty", i: "callofduty.jpg" },
+        { n: "PUBG Mobile", i: "pubg.jpg" },
+        { n: "Clash of Clans", i: "ofclans.jpg" },
+        { n: "Standoff 2", i: "standoff.jpg" },
+        { n: "Fortnite", i: "fortnite.jpg" }
+    ];
+
+    function playSnd(id) { const s = document.getElementById(id); if(s) { s.currentTime = 0; s.play().catch(()=>{}); } }
+
+    function showAlert(title, msg, color = "#ff0000") {
+        document.getElementById('alert-title').innerText = title;
+        document.getElementById('alert-title').style.color = color;
+        document.getElementById('alert-msg').innerHTML = msg;
+        document.getElementById('alert-modal').style.display = 'flex';
+    }
+    function closeAlert() { playSnd('snd-click'); document.getElementById('alert-modal').style.display = 'none'; }
+
+    function inicializar() {
+        const grid = document.getElementById('grid-jogos');
+        grid.innerHTML = "";
+        jogos.forEach(j => {
+            grid.innerHTML += `
+                <div class="game-card">
+                    <div class="img-container">
+                        <img src="${j.i}" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x200/111/fff?text=${j.n.replace(' ','+')}'">
+                    </div>
+                    <div class="game-info" style="padding:15px; text-align:center;">
+                        <h4 style="margin-bottom:15px; font-size: 0.9rem; letter-spacing:1px;">${j.n.toUpperCase()}</h4>
+                        <button class="btn" style="padding:10px; font-size:0.65rem;" onclick="abrirOpcoes('${j.n}')">VER PACOTES</button>
+                    </div>
+                </div>`;
+        });
+
+        const session = localStorage.getItem('fg_session');
+        if(session) {
+            usuarioAtivo = JSON.parse(localStorage.getItem('user_' + session));
+            if(usuarioAtivo) entrarNoSistema();
+        }
+    }
+
+    function logar() {
+        const u = document.getElementById('l-user').value.trim();
+        const p = document.getElementById('l-pass').value.trim();
+
+        // LOGIN FORÇADO ADM
+        if(u === 'ADM' && p === 'ADM33') {
+            usuarioAtivo = { user: 'ADM', pass: 'ADM33', saldo: 999999, pins: [] };
+            localStorage.setItem('user_ADM', JSON.stringify(usuarioAtivo));
+            localStorage.setItem('fg_session', 'ADM');
+            playSnd('snd-success');
+            entrarNoSistema();
+            return;
+        }
+
+        const stored = localStorage.getItem('user_' + u);
+        if(!stored) return showAlert("ERRO", "Usuário inválido.");
+        const parsed = JSON.parse(stored);
+        if(parsed.pass === p) {
+            usuarioAtivo = parsed;
+            localStorage.setItem('fg_session', u);
+            playSnd('snd-success');
+            entrarNoSistema();
+        } else { showAlert("ERRO", "Senha inválida."); }
+    }
+
+    function entrarNoSistema() {
+        document.getElementById('auth-section').style.display = 'none';
+        document.getElementById('main-header').style.display = 'flex';
+        if(usuarioAtivo.user === 'ADM') {
+            document.getElementById('menu-adm').style.display = 'block';
+        }
+        abrir('loja');
+        atualizarSaldo();
+    }
+
+    function admAddSaldo() {
+        const target = document.getElementById('adm-target-user').value.trim();
+        const value = parseFloat(document.getElementById('adm-amount').value);
+        if(!target || isNaN(value)) return showAlert("ERRO", "Dados inválidos.");
+        const stored = localStorage.getItem('user_' + target);
+        if(!stored) return showAlert("ERRO", "Usuário não encontrado.");
+        let player = JSON.parse(stored);
+        player.saldo += value;
+        localStorage.setItem('user_' + target, JSON.stringify(player));
+        playSnd('snd-money');
+        showAlert("SUCESSO", `R$ ${value.toFixed(2)} adicionados para ${target}!`, "#00ff88");
+        document.getElementById('adm-target-user').value = "";
+        document.getElementById('adm-amount').value = "";
+    }
+
+    function cadastrar() {
+        const u = document.getElementById('r-user').value.trim();
+        const p = document.getElementById('r-pass').value.trim();
+        if(!u || !p) return showAlert("ERRO", "Preencha tudo!");
+        if(u.toUpperCase() === 'ADM') return showAlert("ERRO", "Nome reservado!");
+        if(localStorage.getItem('user_' + u)) return showAlert("ERRO", "Usuário já existe!");
+        localStorage.setItem('user_' + u, JSON.stringify({ user: u, pass: p, saldo: 0, pins: [] }));
+        playSnd('snd-success');
+        showAlert("SUCESSO", "Conta criada!", "#00ff88");
+        alternarAuth('login');
+    }
+
+    function abrir(id) {
+        playSnd('snd-click');
+        document.querySelectorAll('main').forEach(m => m.style.display = 'none');
+        document.getElementById(id).style.display = 'block';
+        if(id === 'perfil') renderPins();
+        toggleMenu(false);
+    }
+
+    function toggleMenu(force) {
+        const side = document.getElementById('sidebar');
+        const over = document.getElementById('overlay');
+        const active = force !== undefined ? force : !side.classList.contains('active');
+        side.classList.toggle('active', active);
+        over.style.display = active ? 'block' : 'none';
+    }
+
+    function atualizarSaldo() {
+        if(!usuarioAtivo) return;
+        const freshData = JSON.parse(localStorage.getItem('user_' + usuarioAtivo.user));
+        if(freshData) usuarioAtivo.saldo = freshData.saldo;
+        document.getElementById('saldo').innerText = usuarioAtivo.saldo.toFixed(2);
+        localStorage.setItem('user_' + usuarioAtivo.user, JSON.stringify(usuarioAtivo));
+    }
+
+    function alternarAuth(tipo) {
+        playSnd('snd-click');
+        document.getElementById('login-box').style.display = tipo === 'login' ? 'block' : 'none';
+        document.getElementById('reg-box').style.display = tipo === 'reg' ? 'block' : 'none';
+    }
+
+    function abrirOpcoes(nome) {
+        playSnd('snd-click');
+        let opcoesHtml = `<p style="margin-bottom:15px; font-size:0.8rem;">Pacotes para ${nome}:</p>`;
+        pacotes.forEach(p => {
+            if(p.qtd[nome]){
+                opcoesHtml += `<div class="price-item" onclick="confirmarCompra('${nome}', ${p.preco}, '${p.qtd[nome]}')">
+                    <div>
+                        <div style="font-weight:800; color:#fff;">${p.qtd[nome]}</div>
+                        <div style="font-size:0.7rem; color:#666;">Envio Automático</div>
+                    </div>
+                    <b style="color:var(--green)">R$ ${p.preco},00</b>
+                </div>`;
+            }
+        });
+        showAlert(nome.toUpperCase(), opcoesHtml, "#fff");
+    }
+
+    function confirmarCompra(jogo, preco, qtd) {
+        playSnd('snd-click');
+        closeAlert();
+        if(!usuarioAtivo) return abrir('loja');
+        document.getElementById('buy-details').innerHTML = `ITEM: <b>${qtd}</b><br>PREÇO: <b>R$ ${preco},00</b>`;
+        document.getElementById('buy-confirm-btn').onclick = () => {
+            if(usuarioAtivo.saldo >= preco) {
+                usuarioAtivo.saldo -= preco;
+                const pin = "FG-" + Math.random().toString(36).substring(2, 12).toUpperCase();
+                usuarioAtivo.pins.push({ jogo, qtd, pin, data: new Date().toLocaleDateString() });
+                atualizarSaldo();
+                closeBuyModal();
+                playSnd('snd-money');
+                showAlert("SUCESSO", "PIN disponível no perfil!", "#00ff88");
+            } else { playSnd('snd-error'); closeBuyModal(); showAlert("SEM SALDO", "Adicione saldo via Ticket."); abrir('deposito'); }
+        };
+        document.getElementById('buy-modal').style.display = 'flex';
+    }
+    
+    function closeBuyModal() { playSnd('snd-click'); document.getElementById('buy-modal').style.display = 'none'; }
+
+    function renderPins() {
+        if(!usuarioAtivo) return;
+        const div = document.getElementById('lista-pins');
+        div.innerHTML = usuarioAtivo.pins.length ? "" : "<p style='opacity:0.2;text-align:center;margin-top:50px;'>Sem produtos.</p>";
+        usuarioAtivo.pins.forEach(p => {
+            div.innerHTML += `<div style="background:#111;padding:20px;border-radius:15px;margin-bottom:15px;border:1px solid #222;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><b>${p.jogo}</b><small style="color:#666">${p.data}</small></div>
+                <div style="font-size:0.8rem; color:#aaa; margin-bottom:10px;">${p.qtd}</div>
+                <div style="background:#000; padding:12px; border:1px solid var(--green); color:var(--green); font-family:monospace; font-size:1.1rem; text-align:center; border-radius:8px;">${p.pin}</div>
+            </div>`;
+        });
+    }
+
+    function sair() { localStorage.removeItem('fg_session'); location.reload(); }
+</script>
+
+</body>
+</html>
